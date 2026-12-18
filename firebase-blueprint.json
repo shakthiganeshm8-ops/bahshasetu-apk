@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile, selected language/dialect, XP, and daily streak counters.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional private user email address."
+        },
+        "selectedLanguageId": {
+          "type": "string",
+          "description": "Active Indian language ID being studied."
+        },
+        "selectedDialectId": {
+          "type": "string",
+          "description": "Active regional dialect ID being studied."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Total cumulative XP earned."
+        },
+        "weeklyXp": {
+          "type": "integer",
+          "description": "XP earned during the current competition week."
+        },
+        "dailyXp": {
+          "type": "integer",
+          "description": "XP earned today."
+        },
+        "dailyGoalXp": {
+          "type": "integer",
+          "description": "Daily XP goal target."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Consecutive active learning days."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "All-time longest daily streak."
+        },
+        "lastActiveDay": {
+          "type": "string",
+          "description": "YYYY-MM-DD local date string of last completed practice."
+        },
+        "league": {
+          "type": "string",
+          "enum": ["Bronze", "Silver", "Gold", "Emerald", "Diamond"],
+          "description": "Competitive league tier."
+        },
+        "avatarIndex": {
+          "type": "integer",
+          "description": "Avatar badge index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "selectedLanguageId",
+        "selectedDialectId",
+        "totalXp",
+        "weeklyXp",
+        "dailyXp",
+        "dailyGoalXp",
+        "currentStreak",
+        "longestStreak",
+        "lastActiveDay",
+        "league",
+        "avatarIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Completion and mastery record for a specific lesson unit and dialect.",
+      "type": "object",
+      "properties": {
+        "lessonId": {
+          "type": "string",
+          "description": "Lesson identifier."
+        },
+        "languageId": {
+          "type": "string",
+          "description": "Language identifier."
+        },
+        "dialectId": {
+          "type": "string",
+          "description": "Regional dialect identifier."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Mastery stars earned (0 to 3)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Best quiz percentage score (0 to 100)."
+        },
+        "xpEarned": {
+          "type": "integer",
+          "description": "Cumulative XP earned in this lesson."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Number of times completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "lessonId",
+        "languageId",
+        "dialectId",
+        "stars",
+        "bestScore",
+        "xpEarned",
+        "completedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedPhrase": {
+      "title": "SavedPhrase",
+      "description": "Translated phrase saved to the learner's personal regional dialect phrasebook.",
+      "type": "object",
+      "properties": {
+        "sourceText": {
+          "type": "string",
+          "description": "Original input phrase."
+        },
+        "sourceLanguage": {
+          "type": "string",
+          "description": "Source language name."
+        },
+        "targetLanguage": {
+          "type": "string",
+          "description": "Target Indian language name."
+        },
+        "dialect": {
+          "type": "string",
+          "description": "Target regional dialect."
+        },
+        "translatedText": {
+          "type": "string",
+          "description": "Translated phrase in native script."
+        },
+        "transliteration": {
+          "type": "string",
+          "description": "Romanized pronunciation guide."
+        },
+        "pronunciationTip": {
+          "type": "string",
+          "description": "Phonetic tip for natural speaking."
+        },
+        "culturalNote": {
+          "type": "string",
+          "description": "Regional dialect context or etiquette note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "sourceText",
+        "sourceLanguage",
+        "targetLanguage",
+        "dialect",
+        "translatedText",
+        "transliteration",
+        "pronunciationTip",
+        "culturalNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Non-PII public leaderboard standing for weekly and all-time league competition.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the competing learner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public learner nickname or first name (no PII)."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["PUBLIC"],
+          "description": "Visibility marker for leaderboard queries."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Total XP score."
+        },
+        "weeklyXp": {
+          "type": "integer",
+          "description": "Weekly league XP score."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current daily streak count."
+        },
+        "league": {
+          "type": "string",
+          "enum": ["Bronze", "Silver", "Gold", "Emerald", "Diamond"],
+          "description": "Current league badge."
+        },
+        "activeLanguageName": {
+          "type": "string",
+          "description": "Primary language currently studied."
+        },
+        "avatarIndex": {
+          "type": "integer",
+          "description": "Avatar badge index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "visibility",
+        "totalXp",
+        "weeklyXp",
+        "currentStreak",
+        "league",
+        "activeLanguageName",
+        "avatarIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private learner profile and streak metrics isolated to the authenticated owner."
+    },
+    "/users/{userId}/lesson_progress/{lessonId}": {
+      "schema": {
+        "$ref": "#/entities/LessonProgress"
+      },
+      "description": "Per-user lesson completion and mastery progress."
+    },
+    "/users/{userId}/saved_phrases/{phraseId}": {
+      "schema": {
+        "$ref": "#/entities/SavedPhrase"
+      },
+      "description": "Per-user saved AI translations and dialect phrases."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public non-PII competitive leaderboard standings."
+    }
+  }
+}

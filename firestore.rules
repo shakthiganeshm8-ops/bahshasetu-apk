@@ -1,0 +1,223 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLeague(league) {
+      return league in ['Bronze', 'Silver', 'Gold', 'Emerald', 'Diamond'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             data.selectedLanguageId is string && data.selectedLanguageId.size() >= 1 && data.selectedLanguageId.size() <= 32 &&
+             data.selectedDialectId is string && data.selectedDialectId.size() >= 1 && data.selectedDialectId.size() <= 48 &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000 &&
+             data.dailyXp is int && data.dailyXp >= 0 && data.dailyXp <= 100000 &&
+             data.dailyGoalXp is int && data.dailyGoalXp >= 10 && data.dailyGoalXp <= 500 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 36500 &&
+             data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 36500 &&
+             data.lastActiveDay is string && data.lastActiveDay.size() <= 16 &&
+             isValidLeague(data.league) &&
+             data.avatarIndex is int && data.avatarIndex >= 0 && data.avatarIndex <= 11;
+    }
+
+    function isValidLessonProgress(data) {
+      return data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 64 &&
+             data.languageId is string && data.languageId.size() >= 1 && data.languageId.size() <= 32 &&
+             data.dialectId is string && data.dialectId.size() >= 1 && data.dialectId.size() <= 48 &&
+             data.stars is int && data.stars >= 0 && data.stars <= 3 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 100000 &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 10000;
+    }
+
+    function isValidSavedPhrase(data) {
+      return data.sourceText is string && data.sourceText.size() >= 1 && data.sourceText.size() <= 500 &&
+             data.sourceLanguage is string && data.sourceLanguage.size() >= 1 && data.sourceLanguage.size() <= 48 &&
+             data.targetLanguage is string && data.targetLanguage.size() >= 1 && data.targetLanguage.size() <= 48 &&
+             data.dialect is string && data.dialect.size() >= 1 && data.dialect.size() <= 64 &&
+             data.translatedText is string && data.translatedText.size() >= 1 && data.translatedText.size() <= 1000 &&
+             data.transliteration is string && data.transliteration.size() <= 1000 &&
+             data.pronunciationTip is string && data.pronunciationTip.size() <= 500 &&
+             data.culturalNote is string && data.culturalNote.size() <= 500;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.visibility == 'PUBLIC' &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 36500 &&
+             isValidLeague(data.league) &&
+             data.activeLanguageName is string && data.activeLanguageName.size() >= 1 && data.activeLanguageName.size() <= 48 &&
+             data.avatarIndex is int && data.avatarIndex >= 0 && data.avatarIndex <= 11;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'selectedLanguageId', 'selectedDialectId',
+                         'totalXp', 'weeklyXp', 'dailyXp', 'dailyGoalXp',
+                         'currentStreak', 'longestStreak', 'lastActiveDay',
+                         'league', 'avatarIndex', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'selectedLanguageId', 'selectedDialectId',
+                         'totalXp', 'weeklyXp', 'dailyXp', 'dailyGoalXp',
+                         'currentStreak', 'longestStreak', 'lastActiveDay',
+                         'league', 'avatarIndex', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'selectedLanguageId', 'selectedDialectId',
+                         'totalXp', 'weeklyXp', 'dailyXp', 'dailyGoalXp',
+                         'currentStreak', 'longestStreak', 'lastActiveDay',
+                         'league', 'avatarIndex', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /lesson_progress/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().keys().hasAll([
+                           'lessonId', 'languageId', 'dialectId', 'stars',
+                           'bestScore', 'xpEarned', 'completedCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'lessonId', 'languageId', 'dialectId', 'stars',
+                           'bestScore', 'xpEarned', 'completedCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLessonProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(lessonId) &&
+                         isValidLessonProgress(incoming()) &&
+                         incoming().lessonId == existing().lessonId &&
+                         incoming().languageId == existing().languageId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dialectId', 'stars', 'bestScore', 'xpEarned', 'completedCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(lessonId);
+      }
+
+      match /saved_phrases/{phraseId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(phraseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(phraseId) &&
+                         incoming().keys().hasAll([
+                           'sourceText', 'sourceLanguage', 'targetLanguage', 'dialect',
+                           'translatedText', 'transliteration', 'pronunciationTip', 'culturalNote',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'sourceText', 'sourceLanguage', 'targetLanguage', 'dialect',
+                           'translatedText', 'transliteration', 'pronunciationTip', 'culturalNote',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidSavedPhrase(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(phraseId) &&
+                         isValidSavedPhrase(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sourceText', 'sourceLanguage', 'targetLanguage', 'dialect',
+                           'translatedText', 'transliteration', 'pronunciationTip', 'culturalNote',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(phraseId);
+      }
+    }
+
+    match /leaderboard/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) && existing().visibility == 'PUBLIC';
+      allow list: if isSignedIn() && existing().visibility == 'PUBLIC';
+      allow create: if isOwner(entryId) &&
+                       isValidId(entryId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'visibility', 'totalXp', 'weeklyXp',
+                         'currentStreak', 'league', 'activeLanguageName', 'avatarIndex',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'visibility', 'totalXp', 'weeklyXp',
+                         'currentStreak', 'league', 'activeLanguageName', 'avatarIndex',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isOwner(entryId) &&
+                       isValidId(entryId) &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'visibility', 'totalXp', 'weeklyXp',
+                         'currentStreak', 'league', 'activeLanguageName', 'avatarIndex', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(entryId) && isValidId(entryId);
+    }
+  }
+}

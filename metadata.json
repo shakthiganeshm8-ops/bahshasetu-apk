@@ -1,0 +1,6 @@
+{
+  "name": "BhashaSetu",
+  "description": "Free Indian regional language and dialect learning app with daily streaks, leaderboards, script writing practice, interactive quizzes, and AI translation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

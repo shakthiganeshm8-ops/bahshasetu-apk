@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">BhashaSetu</string>
+    <string name="tagline">Master every Indian language and regional dialect — free forever.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="tab_learn">Learn</string>
+    <string name="tab_write">Write</string>
+    <string name="tab_translate">Translate</string>
+    <string name="tab_leagues">Leagues</string>
+    <string name="free_forever_badge">100% Free Forever</string>
+    <string name="ai_powered_label">Smart Dialect Coach</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_timeout">Request timed out. Please try again.</string>
+</resources>
